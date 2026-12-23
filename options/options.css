@@ -135,3 +135,7 @@ footer {
   font-size: 12px;
   min-height: 1em;
 }
+
+#extension-version {
+  margin-inline-start: 0.4em;
+}

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!--
+    Refined #4b (Clean Ink Frame + Bright Blue Accent):
+    - Keeps the friendly monochrome paper-and-ink look of #4, with a slightly lifted slate-ink (#384454)
+      so the border stays legible in dark mode too.
+    - Left-leaning parallelogram secondary tab in bright sky-blue (#7EB0FA) + vibrant #4285F4 pause bars.
+    - All outer borders & pause bars snapped strictly to the 8px grid (= 1px @ 16x16).
+  -->
+  <!-- Crisp white browser interior -->
+  <rect x="12" y="20" width="104" height="88" rx="8" fill="#FFFFFF" />
+
+  <!-- Slate-ink top tab strip (ends at y=48 = exact px 6) -->
+  <path
+    d="M 12 28
+       A 8 8 0 0 1 20 20
+       L 108 20
+       A 8 8 0 0 1 116 28
+       L 116 48
+       L 12 48
+       Z"
+    fill="#384454"
+  />
+
+  <!-- Active white browser tab (symmetric trapezoid) -->
+  <path
+    d="M 22 48
+       L 27 31
+       A 3.5 3.5 0 0 1 30.4 28
+       L 63.6 28
+       A 3.5 3.5 0 0 1 67 31
+       L 72 48
+       Z"
+    fill="#FFFFFF"
+  />
+
+  <!-- Secondary tab as a crisp left-leaning parallelogram in bright blue -->
+  <path
+    d="M 79 45
+       L 75 31
+       A 2.5 2.5 0 0 1 77.4 28
+       L 99.6 28
+       A 2.5 2.5 0 0 1 102 30.5
+       L 106 45
+       Z"
+    fill="#7EB0FA"
+  />
+
+  <!-- Crisp outer slate-ink border (exact 1px @ 16x16) -->
+  <rect
+    x="12"
+    y="20"
+    width="104"
+    height="88"
+    rx="8"
+    fill="none"
+    stroke="#384454"
+    stroke-width="8"
+  />
+
+  <!-- Vibrant blue pause bars (exact 2px bars with 2px gap at 16x16) -->
+  <rect x="40" y="56" width="16" height="40" rx="2.5" fill="#4285F4" />
+  <rect x="72" y="56" width="16" height="40" rx="2.5" fill="#4285F4" />
+</svg>

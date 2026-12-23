@@ -18,10 +18,13 @@ export async function generateSleepingFavicon(pageUrl, style = SleepingFaviconSt
   } else {
     ctx.drawImage(bitmap, 0, 0, 32, 32);
   }
+  bitmap.close();
   
+  // grey dot bottom right
   ctx.filter = "none";
   ctx.globalAlpha = 1;
   ctx.fillStyle="rgb(170, 170, 170)";
+  ctx.beginPath();
   ctx.arc(28, 28, 5, 0, 2*Math.PI);
   ctx.fill();
   

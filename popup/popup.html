@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Tab Sleeper</title>
+  <title>Tab Stasis</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div class="header">
     <div class="header-main">
-      <span class="title">Tab Sleeper</span>
-      <span class="ver">v1.0.1</span>
+      <span class="title">Tab Stasis</span>
+      <span id="extension-version" class="ver"></span>
     </div>
     <button id="settings-btn" class="icon-btn" aria-label="Settings">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -18,17 +18,11 @@
       </svg>
     </button>
   </div>
-  <p class="subtitle">A more convenient way to discard tabs. Right-click on a tab to discard it, or use an option below.</p>
+  <p class="subtitle">Right-click on a tab to discard it, or use an option below.</p>
   <div class="actions">
     <button id="discard-inactive" class="btn" type="button">Discard Inactive</button>
     <button id="discard-all" class="btn warning-button" type="button">Discard All</button>
   </div>
-  <label class="row">
-    <span class="label">Auto-Discard</span>
-    <button id="toggle" class="switch" role="switch" aria-checked="false" aria-label="Toggle extension">
-      <span class="knob"></span>
-    </button>
-  </label>
   <script type="module" src="popup.js"></script>
 </body>
 </html>

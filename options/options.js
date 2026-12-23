@@ -1,6 +1,10 @@
 import { SETTING_OPTIONS } from '../shared/constants.js';
 import { getSettings, updateSettings, resetSettings } from '../shared/storage.js';
 
+const versionEl = document.getElementById('extension-version');
+const manifest = chrome.runtime.getManifest();
+if (versionEl) versionEl.textContent = `v${manifest.version}`;
+
 const jumpStrategyEl = document.getElementById('jumpStrategy');
 const replaceFaviconModeEl = document.getElementById('replaceFaviconMode');
 const sleepingFaviconStyleEl = document.getElementById('sleepingFaviconStyle');
