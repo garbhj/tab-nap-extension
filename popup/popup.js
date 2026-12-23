@@ -1,3 +1,5 @@
+import { isDiscardableTab } from '../shared/tabs.js';
+
 const settings = document.getElementById('settings-btn')
 const discardInactiveBtn = document.getElementById('discard-inactive')
 const discardAllBtn = document.getElementById('discard-all')
@@ -6,7 +8,7 @@ const manifest = chrome.runtime.getManifest();
 if (versionEl) versionEl.textContent = `v${manifest.version}`;
 
 discardAllBtn.addEventListener('click', async () => {
-  const activeMemoryTabs = await chrome.tabs.query({ discarded: false });
+  const activeMemoryTabs = (await chrome.tabs.query({ discarded: false })).filter(isDiscardableTab);
   const tabCount = activeMemoryTabs.length;
   if (!confirm(`Discard all ${tabCount} tabs? You may lose unsaved data.`)) return;
 

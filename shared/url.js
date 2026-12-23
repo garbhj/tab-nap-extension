@@ -11,12 +11,15 @@ export function isFallbackTab(url, fallbackUrls) {
   return fallbackUrls.some(pattern => matchesPattern(url, pattern));
 }
 
-export const isRestrictedUrl = (urlString) => {
+// Scripting is only permitted on regular http(s) pages and is blocked on the Chrome Web Store.
+export function isRestrictedUrl(urlString) {
   try {
     const url = new URL(urlString);
-    const restrictedSchemes = ['chrome:', 'edge:', 'about:', 'chrome-extension:'];
-    return restrictedSchemes.includes(url.protocol);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return true;
+    if (url.hostname === "chromewebstore.google.com") return true;
+    if (url.hostname === "chrome.google.com" && url.pathname.startsWith("/webstore")) return true;
+    return false;
   } catch {
     return true;
   }
-};
+}

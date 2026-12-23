@@ -1,4 +1,5 @@
 import { isRestrictedUrl } from "../shared/url.js";
+import { isDiscardableTab } from "../shared/tabs.js";
 import { ReplaceFaviconMode } from "../shared/constants.js";
 import { generateSleepingFavicon } from "../favicon/generate.js";
 import { getSettings } from "../shared/storage.js";
@@ -10,16 +11,15 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 function shouldReplaceFavicon(tab, mode) {
   // differentiate:
   //    OFF (skip all)
-  //    SAFE (skip built-in/restricted + default globe icon)
-  //    RELAXED (skip built-in/restricted, still try if default globe icon)
-  //    TRY_ALL (skip none);
+  //    SAFE (skip restricted + default globe icon)
+  //    RELAXED (skip restricted, still try if default globe icon)
   if (mode === ReplaceFaviconMode.OFF) {
     return { allowed: false, reason: "Disabled" };
   }
   if (!tab.url) {  // safety
     return { allowed: false, reason: "Missing URL" };
   }
-  if (isRestrictedUrl(tab.url) && mode !== ReplaceFaviconMode.TRY_ALL) {
+  if (isRestrictedUrl(tab.url)) {
     return { allowed: false, reason: "Restricted URL" };
   }
   if (!tab.favIconUrl && mode === ReplaceFaviconMode.SAFE) {
@@ -85,8 +85,16 @@ export async function discardInactiveTabs() {
 
   const allTabs = await chrome.tabs.query({});
   const inactiveTabs = allTabs.filter(
-    (tab) => !tab.active && !tab.discarded && !tab.audible && tab.lastAccessed < cutoffTime,
+    (tab) => isDiscardableTab(tab)
+      && !tab.active
+      && !tab.discarded
+      && !tab.pinned
+      && !tab.audible
+      && tab.autoDiscardable !== false
+      && typeof tab.lastAccessed === "number"
+      && tab.lastAccessed < cutoffTime,
   );
+  // TODO: Filter using settings as well
 
   console.log(`[Discard] Discarding ${inactiveTabs.length} tabs (Inactive)`);
   await discardTabs(inactiveTabs);
@@ -94,6 +102,7 @@ export async function discardInactiveTabs() {
 
 export async function discardAllTabs() {
   const allTabs = await chrome.tabs.query({ discarded: false });
-  console.log(`[Discard] Discarding ${allTabs.length} tabs (All)`);
-  await discardTabs(allTabs);
+  const targets = allTabs.filter(isDiscardableTab);
+  console.log(`[Discard] Discarding ${targets.length} tabs (All)`);
+  await discardTabs(targets);
 }

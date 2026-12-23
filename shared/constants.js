@@ -14,7 +14,6 @@ export const ReplaceFaviconMode = Object.freeze({
   OFF: "off",
   SAFE: "safe",
   RELAXED: "relaxed",
-  TRY_ALL: "try-all",
 });
 
 export const SleepingFaviconStyle = Object.freeze({
@@ -32,9 +31,8 @@ export const SETTING_OPTIONS = Object.freeze({
   ]),
   replaceFaviconMode: Object.freeze([
     { value: ReplaceFaviconMode.OFF, label: "Off", desc: "Don't replace favicons." },
-    { value: ReplaceFaviconMode.SAFE, label: "Standard", desc: "Replace all except built-in and default icons." },
-    { value: ReplaceFaviconMode.RELAXED, label: "Relaxed", desc: "Replace default icons too; skip built-in pages." },
-    { value: ReplaceFaviconMode.TRY_ALL, label: "Try all", desc: "Attempt replacement everywhere possible." },
+    { value: ReplaceFaviconMode.SAFE, label: "Standard", desc: "Replace all except restricted pages and default icons." },
+    { value: ReplaceFaviconMode.RELAXED, label: "Relaxed", desc: "Replace default icons too; only skip restricted pages." },
   ]),
   sleepingFaviconStyle: Object.freeze([
     { value: SleepingFaviconStyle.DOT, label: "Faded + dot", desc: "Faded icon with a grey dot." },

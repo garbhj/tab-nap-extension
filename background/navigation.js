@@ -31,21 +31,25 @@ export function findFallbackTab(activeTab, allTabs, excludedTabIds, settings) {
 }
 
 
-// Move focus away from the current active tab if it is in targetTabs, otherwise return
+// Move focus away from every active target tab (one per window), redirecting within its window.
 export async function handleActiveTabFocus(targetTabs, settings) {
-  const activeTab = targetTabs.find((t) => t.active);
-  if (!activeTab) return;
-  
-  // Redirect only within the window
-  const allTabs = await chrome.tabs.query({ windowId: activeTab.windowId });
-  const excludedIds = new Set(targetTabs.map((t) => t.id));
-
-  const nextTab = findFallbackTab(activeTab, allTabs, excludedIds, settings);
-
-  if (nextTab) {
-    await chrome.tabs.update(nextTab.id, { active: true });
-  } else {
-    // If no candidate tabs are available, create a fresh new tab to hold focus
-    await chrome.tabs.create({ windowId: activeTab.windowId, active: true });
+  const activeTabsByWindow = new Map();
+  for (const tab of targetTabs) {
+    if (tab.active) activeTabsByWindow.set(tab.windowId, tab);  // One per window
   }
+  if (activeTabsByWindow.size === 0) return;
+
+  const excludedIds = new Set(targetTabs.map((t) => t.id));  // Cannot redirect to tabs being discarded
+
+  await Promise.all([...activeTabsByWindow.values()].map(async (activeTab) => {
+    const windowTabs = await chrome.tabs.query({ windowId: activeTab.windowId });
+    const nextTab = findFallbackTab(activeTab, windowTabs, excludedIds, settings);
+
+    if (nextTab) {
+      await chrome.tabs.update(nextTab.id, { active: true });
+    } else {
+      // If no candidate tabs are available, create a new tab to hold focus
+      await chrome.tabs.create({ windowId: activeTab.windowId, active: true });
+    }
+  }));
 }
