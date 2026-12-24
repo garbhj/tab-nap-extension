@@ -80,8 +80,8 @@ export async function discardSingleTab(tab, settings) {
 }
 
 export async function discardInactiveTabs() {
-  // TODO: Use settings instead of hardcoded
-  const cutoffTime = Date.now() - 10 * 60 * 1000;
+  const settings = await getSettings();
+  const cutoffTime = Date.now() - settings.inactiveMinutes * 60 * 1000;
 
   const allTabs = await chrome.tabs.query({});
   const inactiveTabs = allTabs.filter(
@@ -97,7 +97,7 @@ export async function discardInactiveTabs() {
   // TODO: Filter using settings as well
 
   console.log(`[Discard] Discarding ${inactiveTabs.length} tabs (Inactive)`);
-  await discardTabs(inactiveTabs);
+  await discardTabs(inactiveTabs, settings);
 }
 
 export async function discardAllTabs() {

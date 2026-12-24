@@ -35,6 +35,14 @@ export const SETTINGS_SCHEMA = Object.freeze({
     type: "boolean",
     default: true,                              // do not jump to a tab that is already discarded
   }),
+  inactiveMinutes: Object.freeze({
+    type: "number",
+    default: 10,
+    min: 1,
+    max: 1440,
+    integer: true,
+    notches: Object.freeze([1, 5, 10, 15, 30, 60, 120, 240, 720, 1440]),
+  }),
   jumpStrategy: Object.freeze({
     type: "enum",
     default: JumpStrategy.NEAREST,

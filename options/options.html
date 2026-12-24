@@ -15,6 +15,27 @@
     </header>
 
     <section>
+      <h2>Inactive tabs</h2>
+
+      <div class="row slider-row">
+        <div class="setting-head">
+          <label class="label" id="inactiveMinutesLabel" for="inactiveMinutes">Inactive cutoff</label>
+          <span class="desc">Tabs inactive for longer than this are eligible for “Discard Inactive”.</span>
+        </div>
+        <div class="slider-controls">
+          <div class="slider-group">
+            <input type="range" id="inactiveMinutesRange" aria-labelledby="inactiveMinutesLabel">
+            <div class="notch-labels" id="inactiveMinutesNotches" aria-hidden="true"></div>
+          </div>
+          <div class="number-field">
+            <input type="number" id="inactiveMinutes" inputmode="numeric" aria-labelledby="inactiveMinutesLabel">
+            <span class="unit">min</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
       <h2>Sleeping favicons</h2>
 
       <label class="row" for="replaceFaviconMode">
