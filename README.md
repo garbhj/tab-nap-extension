@@ -12,7 +12,9 @@ My original idea had the additional goal of actually intelligently managing memo
 Nonetheless, I'm deciding to make my own, starting from the basics. This one will require Chrome 150 or higher to work fully due to using the "tab" contextMenu.
 
 
-To try it out, simply clone this repo, and go to chrome://extensions/, click Load unpacked at the top left, and select the directory containing manifest.json to add the extension to Chrome.
+To try it out, simply clone this repo, and go to chrome://extensions/, click Load unpacked at the top left, and select the `src/` directory (which contains `manifest.json`) to add the extension to Chrome.
+
+To build a release ZIP, commit your changes and run `scripts/package.sh`; the archive is written to `dist/` and contains only the committed `src/` tree with `manifest.json` at its root.
 
 
 ## Status
@@ -41,35 +43,45 @@ Speculative:
 ## Structure:
 ```text
 tab-nap-extension/
-├── manifest.json
-├── background/
-│   ├── background.js     # onInstalled, onClicked
-│   ├── discard.js        # handle discard
-│   └── auto-discard.js   # or mlPredictor, etc.
-├── shared/
-│   ├── constants.js      # DEFAULT_SETTINGS, etc.
-│   ├── storage.js        # Thin wrapper & callback function for chrome.storage.sync
-│   └── url.js            # matchesPattern, isFallbackTab
-├── favicon/
-│   ├── generate.js       # generateSleepingFavicon
-│   └── inject.js         # injectFavicon
-├── popup/
-│   ├── popup.html
-│   ├── popup.js
-│   └── popup.css
-├── options/              # Future features
-│   ├── options.html
-│   ├── options.css
-│   └── options.js
-└── assets/icons/
+├── src/                      # unpacked extension; packaged ZIP root
+│   ├── manifest.json
+│   ├── background/
+│   │   ├── background.js     # onInstalled, context menu, message handling
+│   │   ├── discard.js        # discard flows and sleeping favicons
+│   │   └── navigation.js     # focus redirection
+│   ├── shared/
+│   │   ├── constants.js      # schema, defaults, message types
+│   │   ├── storage.js        # schema-driven settings storage
+│   │   ├── tabs.js           # tab eligibility filters
+│   │   └── url.js            # pattern matching and URL restrictions
+│   ├── favicon/
+│   │   ├── generate.js       # generateSleepingFavicon
+│   │   └── inject.js         # injectFavicon
+│   ├── popup/
+│   │   ├── popup.html
+│   │   ├── popup.js
+│   │   └── popup.css
+│   ├── options/
+│   │   ├── options.html
+│   │   ├── options.js
+│   │   └── options.css
+│   └── icons/
+├── docs/
+│   └── privacy.html          # privacy policy (GitHub Pages)
+├── scripts/
+│   └── package.sh            # reproducible ZIP from committed src/
+├── README.md
+└── LICENSE
 ```
 
 ## Other
 
 If anyone has feedback, feel free to open an issue or something.
 
+Privacy policy: https://garbhj.github.io/tab-nap-extension/privacy.html
+
 ## License
-MIT
+MIT — see [LICENSE](LICENSE).
 
 ## Credits
 Some icons used in this project are provided by:
