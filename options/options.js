@@ -1,4 +1,4 @@
-import { SETTING_OPTIONS } from '../shared/constants.js';
+import { SETTINGS_SCHEMA } from '../shared/constants.js';
 import { getSettings, updateSettings, resetSettings } from '../shared/storage.js';
 
 const versionEl = document.getElementById('extension-version');
@@ -31,7 +31,7 @@ function showStatus(message) {
 function populateSelects() {
   for (const [selectEl, key] of ENUM_SELECTS) {
     selectEl.textContent = '';
-    for (const { value, label, desc } of SETTING_OPTIONS[key]) {
+    for (const { value, label, desc } of SETTINGS_SCHEMA[key].options) {
       const option = document.createElement('option');
       option.value = value;
       option.textContent = label;

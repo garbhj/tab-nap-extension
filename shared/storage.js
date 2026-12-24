@@ -1,75 +1,68 @@
-import { DEFAULT_SETTINGS, SETTING_OPTIONS } from "./constants.js";
+import { SETTINGS_SCHEMA, DEFAULT_SETTINGS } from "./constants.js";
 
-// Helper for merging src into tgt without needlessly mutating nested values in tgt
-export function merge(tgt, src) {
-  const result = { ...tgt };
-  for (const key of Object.keys(src)) {
-    const tgtVal = tgt[key];
-    const srcVal = src[key];
+// Validate/sanitize one setting value according to its schema. Returns undefined if invalid.
+function sanitizeSettingValue(schema, value) {
+  switch (schema.type) {
+    case "boolean":
+      return typeof value === "boolean" ? value : undefined;
 
-    // Case 1: Two non-atomic values
-    if (srcVal && typeof srcVal === "object"
-    && tgtVal && typeof tgtVal === "object"
-    && !Array.isArray(srcVal)
-    ) {
-      result[key] = merge(tgtVal, srcVal);
-    } else if (srcVal !== undefined) {
-      result[key] = srcVal;  // Note: fallbackUrls is directly assigned, be careful
+    case "number": {  // integer, min, max
+      if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
+      if (schema.integer && !Number.isInteger(value)) return undefined;
+      if (schema.min !== undefined && value < schema.min) return undefined;
+      if (schema.max !== undefined && value > schema.max) return undefined;
+      return value;
     }
+
+    case "enum":  // must match one of the schema's options
+      return schema.options.some((option) => option.value === value) ? value : undefined;
+
+    case "stringArray":  // drops non-string entries
+      return Array.isArray(value)
+        ? value.filter((entry) => typeof entry === "string")
+        : undefined;
+
+    default:
+      return undefined;
+  }
+}
+
+function cloneDefault(schema) {
+  return Array.isArray(schema.default) ? [...schema.default] : schema.default;
+}
+
+// Ensure settings object valid (read path): known keys only, invalid values fall back to defaults.
+export function sanitizeSettings(settings = {}) {
+  const result = {};
+  for (const [key, schema] of Object.entries(SETTINGS_SCHEMA)) {
+    const sanitized = sanitizeSettingValue(schema, settings?.[key]);
+    result[key] = (sanitized !== undefined) ? sanitized : cloneDefault(schema);
   }
   return result;
 }
 
-function sanitizeEnumValue(key, value) {
-  const allowed = new Set(SETTING_OPTIONS[key].map((o) => o.value));
-  return allowed.has(value) ? value : DEFAULT_SETTINGS[key];
-}
-
-// Ensure settings object valid (read path): unknown values fall back to defaults.
-export function sanitizeSettings(settings) {
-  return {
-    ...settings,
-    jumpStrategy: sanitizeEnumValue("jumpStrategy", settings.jumpStrategy),
-    replaceFaviconMode: sanitizeEnumValue("replaceFaviconMode", settings.replaceFaviconMode),
-    sleepingFaviconStyle: sanitizeEnumValue("sleepingFaviconStyle", settings.sleepingFaviconStyle),
-    skipDiscarded: typeof settings.skipDiscarded === "boolean"
-      ? settings.skipDiscarded
-      : DEFAULT_SETTINGS.skipDiscarded,
-    fallbackUrls: Array.isArray(settings.fallbackUrls)
-      ? settings.fallbackUrls.filter((u) => typeof u === "string")
-      : DEFAULT_SETTINGS.fallbackUrls,
-  };
-}
-
-// Sanitize partial patch (write path): drop invalid enum entries and wrongly-typed fields.
+// Sanitize partial patch (write path): drop unknown keys and invalid/undefined values.
 export function sanitizePatch(patch) {
   const clean = {};
-  for (const key of Object.keys(patch)) {
-    const value = patch[key];
-    if (value === undefined) continue;
-    if (key in SETTING_OPTIONS) {
-      if (new Set(SETTING_OPTIONS[key].map((o) => o.value)).has(value)) {
-        clean[key] = value;
-      }
-    } else if (key === "skipDiscarded") {
-      if (typeof value === "boolean") clean[key] = value;
-    } else if (key === "fallbackUrls") {
-      if (Array.isArray(value)) clean[key] = value.filter((u) => typeof u === "string");
-    } else {
-      clean[key] = value;
-    }
+  if (!patch || typeof patch !== "object") return clean;
+
+  for (const [key, value] of Object.entries(patch)) {
+    if (!Object.hasOwn(SETTINGS_SCHEMA, key)) continue;
+    const sanitized = sanitizeSettingValue(SETTINGS_SCHEMA[key], value);
+    if (sanitized !== undefined) clean[key] = sanitized;
   }
   return clean;
 }
 
 export async function getSettings() {
   const stored = await chrome.storage.sync.get();
-  return sanitizeSettings(merge(DEFAULT_SETTINGS, stored));
+  return sanitizeSettings(stored);
 }
 
 export async function updateSettings(options) {
-  const currentSettings = await getSettings();
-  await chrome.storage.sync.set(merge(currentSettings, sanitizePatch(options)));
+  const clean = sanitizePatch(options);
+  if (Object.keys(clean).length === 0) return;
+  await chrome.storage.sync.set(clean);
 }
 
 export async function resetSettings() {
@@ -79,7 +72,7 @@ export async function resetSettings() {
 export function onSettingsChange(callback) {
   const listener = async (changes, areaName) => {
     if (areaName !== "sync") return;
-    
+
     const freshSettings = await getSettings();
     callback(freshSettings, changes);
   };
