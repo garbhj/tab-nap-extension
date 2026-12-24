@@ -120,3 +120,10 @@ body {
 .warning-button:hover {
   border-color: #EE4444;
 }
+
+.btn.confirming,
+.btn.confirming:hover {
+  background: #fdecec;
+  border-color: #EE4444;
+  color: #c81e1e;
+}

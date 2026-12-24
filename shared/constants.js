@@ -21,6 +21,11 @@ export const SleepingFaviconStyle = Object.freeze({
   SHRUNK: "shrunk",
 });
 
+export const MessageType = Object.freeze({
+  DISCARD_ALL: "DISCARD_ALL",
+  DISCARD_INACTIVE: "DISCARD_INACTIVE",
+});
+
 export const SETTINGS_SCHEMA = Object.freeze({
   fallbackUrls: Object.freeze({
     type: "stringArray",

@@ -1,6 +1,7 @@
 // Background service worker (MV3).
 // Seeds default state on install and forwards toggle updates to active tabs.
 
+import { MessageType } from '../shared/constants.js';
 import { getSettings } from '../shared/storage.js';
 import { discardTabs, discardAllTabs, discardInactiveTabs } from './discard.js';
 
@@ -39,12 +40,12 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       console.log(`Received message: ${message?.type}`);
       
       switch (message?.type) {
-        case 'DISCARD_ALL':
+        case MessageType.DISCARD_ALL:
           await discardAllTabs();
           sendResponse({ success: true });
           break;
 
-        case 'DISCARD_INACTIVE':
+        case MessageType.DISCARD_INACTIVE:
           await discardInactiveTabs();
           sendResponse({ success: true });
           break;

@@ -9,3 +9,16 @@ export function isDiscardableTab(tab) {
   const url = tab.url?.split(/[?#]/)[0];
   return url !== OPTIONS_PAGE_URL;
 }
+
+// Tabs eligible for "Discard Inactive", using the shared inactivity cutoff setting.
+export function filterInactiveDiscardableTabs(tabs, settings, now = Date.now()) {
+  const cutoffTime = now - settings.inactiveMinutes * 60 * 1000;
+  return tabs.filter((tab) => isDiscardableTab(tab)
+    && !tab.active
+    && !tab.discarded
+    && !tab.pinned
+    && !tab.audible
+    && tab.autoDiscardable !== false
+    && typeof tab.lastAccessed === "number"
+    && tab.lastAccessed < cutoffTime);
+}

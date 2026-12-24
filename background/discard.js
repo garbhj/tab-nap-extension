@@ -1,5 +1,5 @@
 import { isRestrictedUrl } from "../shared/url.js";
-import { isDiscardableTab } from "../shared/tabs.js";
+import { isDiscardableTab, filterInactiveDiscardableTabs } from "../shared/tabs.js";
 import { ReplaceFaviconMode } from "../shared/constants.js";
 import { generateSleepingFavicon } from "../favicon/generate.js";
 import { getSettings } from "../shared/storage.js";
@@ -81,20 +81,8 @@ export async function discardSingleTab(tab, settings) {
 
 export async function discardInactiveTabs() {
   const settings = await getSettings();
-  const cutoffTime = Date.now() - settings.inactiveMinutes * 60 * 1000;
-
   const allTabs = await chrome.tabs.query({});
-  const inactiveTabs = allTabs.filter(
-    (tab) => isDiscardableTab(tab)
-      && !tab.active
-      && !tab.discarded
-      && !tab.pinned
-      && !tab.audible
-      && tab.autoDiscardable !== false
-      && typeof tab.lastAccessed === "number"
-      && tab.lastAccessed < cutoffTime,
-  );
-  // TODO: Filter using settings as well
+  const inactiveTabs = filterInactiveDiscardableTabs(allTabs, settings);
 
   console.log(`[Discard] Discarding ${inactiveTabs.length} tabs (Inactive)`);
   await discardTabs(inactiveTabs, settings);
