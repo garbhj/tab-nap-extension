@@ -55,7 +55,7 @@ Auto-discard has been moved to the next checkpoint:
 ## Structure
 
 ```text
-tab-nap-extension/
+tab-stasis/
 ├── src/                      # unpacked extension; packaged ZIP root
 │   ├── manifest.json
 │   ├── background/
@@ -91,7 +91,7 @@ tab-nap-extension/
 
 Tab Stasis processes everything locally and does not collect, sell, or transmit user data. It uses `tabs` to inspect/discard tabs and redirect focus, `storage` for synced settings, `favicon` + `scripting` + `*://*/*` host permission to generate and inject sleeping favicons only on tabs you choose to discard, and `contextMenus` for the tab right-click action. No analytics, remote code, or external requests to the developer.
 
-Privacy policy: [docs/privacy.html](docs/privacy.html) or https://garbhj.github.io/tab-nap-extension/privacy.html
+Privacy policy: [docs/privacy.html](docs/privacy.html) or https://garbhj.github.io/tab-stasis/privacy.html
 
 ## Other
 
