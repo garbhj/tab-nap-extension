@@ -17,8 +17,8 @@ out="dist/tab-stasis-v${version}.zip"
 mkdir -p dist
 rm -f "$out"
 
-# Archive only committed runtime files from src/, verifying that manifest.json is at the ZIP root.
-git archive --format=zip HEAD:src -o "$out"
+# Archive only committed runtime files from src/, with manifest.json and LICENSE at the ZIP root.
+git archive --format=zip --add-file=LICENSE HEAD:src -o "$out"
 entries="$(unzip -Z1 "$out")"
 if ! grep -qx "manifest.json" <<< "$entries"; then
   echo "Packaging error: manifest.json is not at the ZIP root." >&2
